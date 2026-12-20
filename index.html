@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>وين يروحون؟ رحلة الخريج السعودي بالأرقام</title>
+<meta name="description" content="قصة تفاعلية بالأرقام الرسمية: وين يروح خريجو السعودية بعد التخرج؟ اختر تخصصك وشوف نقطتك.">
+<meta property="og:title" content="وين يروحون؟ رحلة الخريج السعودي بالأرقام">
+<meta property="og:description" content="211 ألف خريج في سنة وحدة. كم واحد منهم توظف؟ اختر تخصصك وشوف نقطتك.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#07090f">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5/700.css">
+<style>
+  :root{
+    --bg:#07090f; --ink:#e9ecf3; --muted:#8b93a7; --card:rgba(16,19,27,.86);
+    --line:rgba(255,255,255,.08); --teal:#4fd1c5; --gold:#f5b942; --red:#ff7a6b;
+    --font:"IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  canvas#viz{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+  main{position:relative;z-index:1}
+  .step{min-height:100vh;display:flex;align-items:flex-end;padding:0 16px 7vh;}
+  .card{width:100%;max-width:520px;margin:0 auto;border-radius:26px;padding:20px 20px 18px;font-size:16.5px;color:#d6dbe6;
+    background:linear-gradient(180deg,rgba(24,29,43,.94),rgba(13,16,25,.96));border:1px solid rgba(255,255,255,.07);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 50px rgba(0,0,0,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .card p+p{margin-top:10px}
+  .card b{color:#fff}
+  .kicker{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--teal);background:rgba(79,209,197,.1);
+    border:1px solid rgba(79,209,197,.25);padding:2px 11px;border-radius:999px;margin-bottom:10px}
+  .kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .kicker.gold{color:var(--gold);background:rgba(245,185,66,.1);border-color:rgba(245,185,66,.28)}
+  .wrap-k{display:block}
+  .big{font-size:50px;font-weight:700;line-height:1.1;display:block;margin:4px 0 6px}
+  .big.teal{background:linear-gradient(135deg,#7ff0e5,#33b8ab);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+  .legend{display:flex;gap:16px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px;vertical-align:middle}
+  .legend .e::before{background:var(--teal)}.legend .n::before{background:#2e3446}
+  .prog{position:fixed;top:0;right:0;left:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;opacity:0;transition:opacity .4s;
+    pointer-events:none;background:linear-gradient(180deg,rgba(7,9,15,.9),rgba(7,9,15,0))}
+  .prog.show{opacity:1}
+  .prog .segs{display:flex;gap:4px}
+  .prog i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.12);transition:background .4s}
+  .prog i.on{background:var(--gold)}
+  .prog .chap{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+  .gtitle{font-size:21px;font-weight:700;color:#fff;margin-bottom:10px}
+  .gsteps{display:flex;gap:6px;margin-bottom:12px}
+  .gsteps div{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:8px 5px;text-align:center;font-size:11.5px;line-height:1.45;color:#c3c9d6}
+  .gsteps b{display:block;width:20px;height:20px;line-height:20px;margin:0 auto 4px;border-radius:50%;background:var(--gold);color:#1a1405;font-size:12px}
+  .meter .mt{display:flex;justify-content:space-between;align-items:baseline}
+  .meter .ml{font-size:13px;color:#aeb5c4}
+  .meter .mv{font-size:34px;font-weight:700;color:#7ff0e5}
+  .mbar{position:relative;height:10px;border-radius:10px;background:rgba(255,255,255,.07);margin-top:4px}
+  .mfill{position:absolute;right:0;top:0;bottom:0;width:43%;border-radius:10px;background:linear-gradient(270deg,#33b8ab,#7ff0e5);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .mgoal{position:absolute;top:-5px;bottom:-5px;right:50%;width:2px;background:var(--gold)}
+  .mgoal span{position:absolute;top:-18px;right:-22px;font-size:11px;color:var(--gold);white-space:nowrap}
+  .mmsg{font-size:13px;color:#cfd4df;margin-top:6px;min-height:20px}
+  .gfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted)}
+  .pill{font-size:13px;border-radius:999px;padding:6px 14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);flex-shrink:0}
+  .teal{color:var(--teal)!important}.gold{color:var(--gold)!important}.red{color:var(--red)!important}
+  .src{display:block;margin-top:12px;font-size:12px;color:var(--muted)}
+  /* hero */
+  .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+    background:radial-gradient(ellipse at center, rgba(11,13,18,.55) 0%, rgba(11,13,18,0) 70%)}
+  .hero h1{font-size:clamp(56px,14vw,120px);font-weight:700;line-height:1.05;letter-spacing:-.01em}
+  .hero h1 span{color:var(--gold);text-shadow:0 0 40px rgba(245,185,66,.35)}
+  .hero .sub{font-size:clamp(18px,4.6vw,24px);color:#cfd4df;margin-top:14px}
+  .hero .by{font-size:13px;color:var(--muted);margin-top:26px}
+  .touch-hint{margin-top:34px;font-size:15px;color:var(--gold);opacity:.9}
+  .scroll-hint{margin-top:18px;font-size:14px;color:var(--muted);animation:bob 1.8s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(8px)}}
+  /* form */
+  label{display:block;font-size:14px;color:var(--muted);margin:14px 0 6px}
+  select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#151924;border:1px solid var(--line);border-radius:12px;padding:12px 14px;appearance:none;-webkit-appearance:none}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1}
+  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:#151924;color:var(--ink);padding:12px 14px;font-size:16px;transition:transform .15s, background .2s}
+  button:active{transform:scale(.97)}
+  .seg button.on{background:#232a3a;border-color:var(--gold);color:#fff}
+  .cta{width:100%;margin-top:18px;background:var(--gold);color:#1a1405;border:none;font-weight:700;font-size:17px;padding:14px}
+  .row{display:flex;gap:8px;margin-top:12px}
+  .row button{flex:1}
+  .ghost{background:transparent}
+  #result{display:none;margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+  #result.show{display:block;animation:fade .6s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}}
+  .stat{display:flex;align-items:baseline;gap:10px;margin:8px 0}
+  .stat .n{font-size:34px;font-weight:700;min-width:96px}
+  .stat .t{font-size:15px;color:#cfd4df;line-height:1.5}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;direction:ltr;justify-content:flex-end}
+  .chip{font-size:13px;background:#1a2030;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#fff;color:#111;padding:10px 18px;border-radius:999px;font-size:14px;z-index:9;transition:transform .3s}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  /* end */
+  .end .card{font-size:16px}
+  .end a{color:var(--gold);text-decoration:none}
+  .links{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .links a{flex:1;min-width:120px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--ink)}
+  .sources{margin-top:18px;font-size:12.5px;color:var(--muted)}
+  .sources li{margin:4px 18px 4px 0}
+  .sources a{color:#aab2c5;text-decoration:underline}
+  .hold{width:100%;margin-top:14px;padding:14px;font-size:30px;font-weight:700;background:#1a1f2c;border:1px solid rgba(245,185,66,.5);color:var(--gold);
+    user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;display:flex;align-items:baseline;justify-content:center;gap:8px}
+  .hold small{font-size:13px;color:var(--muted);font-weight:400}
+  .hold.on{background:#2a2414;transform:scale(.98)}
+  .holdmsg{min-height:54px;margin-top:10px;font-size:15.5px}
+  .goal{font-size:15px}
+  .simrate{display:flex;align-items:baseline;gap:12px;margin-top:4px}
+  .simrate .big{margin:0}
+  #simMsg{font-size:14px;color:#cfd4df;line-height:1.5}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .tile{border-radius:14px;padding:6px 4px 5px;text-align:center;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);transition:border-color .25s,background .25s}
+  .tile.up{border-color:var(--teal);background:rgba(79,209,197,.07)}
+  .tile.down{border-color:rgba(255,122,107,.6);background:rgba(255,122,107,.06)}
+  .tile.no{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .tile .th{display:flex;justify-content:center;align-items:center;gap:5px}
+  .tile .tn{font-size:12.5px;font-weight:500;color:#eef1f7;white-space:nowrap}
+  .ghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+  .ghead .pill{padding:3px 12px;font-size:12px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:0 7px;border-radius:999px}
+  .bg-g{color:var(--teal);background:rgba(79,209,197,.12)}.bg-a{color:var(--gold);background:rgba(245,185,66,.12)}.bg-r{color:var(--red);background:rgba(255,122,107,.12)}
+  .tile .tb{display:flex;align-items:center;gap:4px;margin-top:5px}
+  .tile .tb .cnt{min-width:26px;font-size:17px;color:#fff}
+  .tile .tb button{flex:1;padding:1px 0;font-size:19px;line-height:1.3;border-radius:9px;touch-action:manipulation}
+  .tile .tb .p{color:var(--teal)} .tile .tb .m{color:var(--red)}
+  .glead{font-size:14.5px!important;line-height:1.6!important;margin-bottom:4px}
+  .gwhy{font-size:13.5px!important;line-height:1.6!important;color:#aeb5c4!important;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .glg{margin:0 0 8px}
+  .legend .w::before{background:var(--gold)}
+  .legend .n::before{background:#6b7590}
+  .gsteps .k{font-weight:700;color:#fff}
+  .mv small{font-size:14px;color:var(--muted);font-weight:400}
+  .step[data-step="10"]{padding-bottom:14px}
+  .simcard{padding:14px 14px 12px;font-size:15.5px}
+  .simcard .gtitle{font-size:19px;margin-bottom:8px}
+  .simcard .gsteps{margin-bottom:8px}
+  .simcard .gsteps div{padding:5px 4px;font-size:11px;white-space:nowrap}
+  .simcard .gsteps b{width:18px;height:18px;line-height:18px;margin-bottom:2px;font-size:11px}
+  .simcard .meter .mv{font-size:30px}
+  .simcard .mmsg{margin-top:4px}
+  .simcard .tiles{gap:6px;margin-top:8px}
+  .simcard .tile{padding:6px 4px 5px}
+  .simcard .badge{margin-top:2px}
+  .simcard .gfoot{margin-top:8px}
+  .simcard .src{font-size:11px;margin-top:4px}
+  .simcard .kicker{margin-bottom:6px}
+  .reset{width:100%;margin-top:8px;padding:7px;font-size:14px}
+  @media (min-width:900px){
+    .step{justify-content:flex-start;align-items:center;padding:0 5vw}
+    .card{margin:0;max-width:430px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.scroll-hint{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas>
+<div class="prog" id="prog" aria-hidden="true"><div class="segs"></div><span class="chap"></span></div>
+
+<main>
+  <!-- 0 -->
+  <section class="hero" data-step="0">
+    <h1>وين <span>يروحون؟</span></h1>
+    <p class="sub">رحلة الخريج السعودي... بالأرقام</p>
+    <p class="by">قصة بيانات تفاعلية • عبدالكريم المالكي</p>
+    <p class="touch-hint">المس النقاط وحرّكها ✋</p>
+    <p class="scroll-hint">انزل ↓</p>
+  </section>
+
+  <!-- 1 -->
+  <section class="step" data-step="1"><div class="card">
+    <span class="kicker">البداية</span>
+    <p>في سنة 2019 وحدها، تخرّج</p>
+    <span class="big gold" data-count="211572">211,572</span>
+    <p>شاب وفتاة من الجامعات والكليات والتدريب التقني.</p>
+    <p>كل نقطة تشوفها هنا = <b>100 خريج</b>.</p>
+  </div></section>
+
+  <!-- 2 -->
+  <section class="step" data-step="2"><div class="card">
+    <span class="kicker">التخصصات</span>
+    <p>خلنا نوزعهم حسب التخصص.</p>
+    <p>تقريبًا <b class="gold">3 من كل 10</b> درسوا الاقتصاد والإدارة أو القانون. وبعدهم الآداب والتقني والدراسات الإسلامية.</p>
+    <p>أما الهندسة والحاسب مجتمعين؟ أقل من <b dir="ltr">7%</b>.</p>
+  </div></section>
+
+  <!-- 3 -->
+  <section class="step" data-step="3"><div class="card">
+    <span class="kicker">السؤال الكبير</span>
+    <p>بعد سنة تقريبًا (أكتوبر 2020)، كم واحد منهم لقى شغل؟</p>
+    <p>النقاط اللي ضوت هي اللي توظفت:</p>
+    <span class="big teal" id="empRate">45%</span>
+    <p>يعني أكثر من نصفهم ما كان عنده وظيفة للحين.</p>
+    <div class="legend"><span class="e">توظف</span><span class="n">ما توظف للحين</span></div>
+  </div></section>
+
+  <!-- 4 -->
+  <section class="step" data-step="4"><div class="card">
+    <span class="kicker">التخصص يفرق</span>
+    <p>الصيدلة والهندسة: <b class="teal">3 من كل 4</b> توظفوا.</p>
+    <p>العلوم الطبيعية: <b class="red">أقل من 1 من كل 3</b>.</p>
+    <p>نفس الدفعة، نفس السنة، والفرق أكثر من الضعف.</p>
+  </div></section>
+
+  <!-- 5 -->
+  <section class="step" data-step="5"><div class="card">
+    <span class="kicker">الانتظار</span>
+    <p>كم ينتظر الخريج قبل أول وظيفة؟ جرّبها بنفسك: <b>اضغط مطوّل</b> على الزر، وكل نقطة ذهبية = يوم من انتظارك.</p>
+    <button class="hold" id="hold" type="button"><span id="holdDays">0</span> يوم <small>اضغط مطوّل</small></button>
+    <p id="holdMsg" class="holdmsg">المتوسط الحقيقي: <b>273 يوم</b>، يعني تسعة أشهر تقريبًا.</p>
+    <span class="src">المركز الوطني للعمل، بيانات الخريجين حتى 2022</span>
+  </div></section>
+
+  <!-- 10: لعبة الوزير -->
+  <section class="step" data-step="10"><div class="card simcard">
+    <div class="ghead"><span class="kicker gold">لعبة</span><button type="button" class="pill" id="simReset">من جديد</button></div>
+    <div class="gtitle">لو كنت وزير التعليم</div>
+    <p class="gwhy">ليش أغلب الخريجين ما يتوظفون بسرعة؟ جزء من السبب <b>وش درسوا</b>، لأن فرص التخصصات تختلف كثير. هنا أنت تقرر وش يدرسون، وتشوف بنفسك وش يصير.</p>
+    <p class="glead">الدفعة هنا <b>100 خريج</b>. شيل خريج من تخصص أحمر بـ <b class="red">−</b>، وحطه في تخصص أخضر بـ <b class="teal">+</b>، ووصّل اللي يتوظفون لـ <b>50</b>.</p>
+    <div class="legend glg"><span class="e">توظف</span><span class="n">ما توظف</span><span class="w">ينتظر تخصص</span></div>
+    <div class="meter">
+      <div class="mt"><span class="ml">يتوظفون بعد سنة</span><span class="mv"><span id="simRate">43</span><small> من 100</small></span></div>
+      <div class="mbar"><div class="mfill" id="simFill"></div><div class="mgoal"><span>الهدف 50</span></div></div>
+      <div class="mmsg" id="simMsg"></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </div></section>
+
+  <!-- 6 -->
+  <section class="step" data-step="6"><div class="card">
+    <span class="kicker">طيب واليوم؟</span>
+    <p>السوق تحسن كثير، وبطالة السعوديين نزلت إلى <b dir="ltr">6.5%</b>.</p>
+    <p>لكن البداية لسه الأصعب: من كل 100 شاب سعودي (15 إلى 24 سنة) في سوق العمل،</p>
+    <span class="big red">14 يدوّرون</span>
+    <p>وعند الشابات: <b>20 من كل 100</b>.</p>
+    <span class="src">الهيئة العامة للإحصاء، مسح القوى العاملة 2026</span>
+  </div></section>
+
+  <!-- 7 -->
+  <section class="step" data-step="7"><div class="card">
+    <span class="kicker">الخبر الحلو</span>
+    <p>قبل سنوات قليلة، كان <b dir="ltr">13%</b> بس من خريجي الجامعات يتوظفون خلال ستة أشهر من التخرج.</p>
+    <p>في 2025 صاروا</p>
+    <span class="big teal">43 من كل 100</span>
+    <p>الطريق صار أقصر... لو تعرف وين تمشي.</p>
+  </div></section>
+
+  <!-- 8 -->
+  <section class="step" data-step="8" id="you"><div class="card">
+    <span class="kicker">دورك</span>
+    <span class="big">وأنت؟</span>
+    <p>اختر كليتك وتخصصك، ونطلع لك نقطتك بين الخريجين.</p>
+    <label for="field">كليتك وتخصصك</label>
+    <select id="field"></select>
+    <label>أنت</label>
+    <div class="seg" id="gender">
+      <button type="button" data-g="m" class="on">خريج</button>
+      <button type="button" data-g="f">خريجة</button>
+    </div>
+    <button class="cta" id="go" type="button">وريني نقطتي ✦</button>
+
+    <div id="result" aria-live="polite">
+      <p class="gold"><b>هذي نقطتك ✦</b></p>
+      <div class="stat"><span class="n teal" id="rRate"></span><span class="t" id="rRateT"></span></div>
+      <div class="stat"><span class="n gold" id="rWait"></span><span class="t" id="rWaitT"></span></div>
+      <p style="margin-top:12px;font-size:15px">مسميات تدوّر عليها في لينكد إن:</p>
+      <div class="chips" id="rChips"></div>
+      <div class="row">
+        <button type="button" class="ghost" id="copy">انسخ البحث</button>
+        <button type="button" id="share">شارك بطاقتك</button>
+      </div>
+      <span class="src">نسب التوظيف لدفعة 2019، وهي أحدث تفصيل منشور حسب التخصص لقيناه. المسميات اقتراحات للبحث.</span>
+    </div>
+  </div></section>
+
+  <!-- 9 -->
+  <section class="step end" data-step="9"><div class="card">
+    <span class="kicker">من سوّاها؟</span>
+    <p><b>عبدالكريم المالكي</b>، خريج نظم معلومات إدارية من جامعة الطائف (2026).</p>
+    <p>كنت واحد من هالنقاط. بدل ما أنتظر، قررت أفهم الأرقام وأحولها لقصة. وأدور الحين على أول فرصة لي كمحلل بيانات.</p>
+    <div class="links">
+      <a href="https://www.linkedin.com/in/abdulkarim-almalki-" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/abdulkarim-almalki" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://abdulkarim-almalki.github.io" target="_blank" rel="noopener">أعمالي</a>
+    </div>
+    <ol class="sources">
+      <li><a href="https://www.alwatan.com.sa/article/1090314" target="_blank" rel="noopener">توظيف خريجي 2019 حسب التخصص، بيانات المرصد الوطني للعمل (الوطن)</a></li>
+      <li><a href="https://www.alwatan.com.sa/article/1153988" target="_blank" rel="noopener">مدة الانتظار لأول وظيفة، تقرير المركز الوطني للعمل (الوطن)</a></li>
+      <li><a href="https://gulfnews.com/world/gulf/saudi/saudi-unemployment-falls-to-64-in-q1-2026-1.500592445" target="_blank" rel="noopener">بطالة الشباب، الربع الأول 2026، الهيئة العامة للإحصاء (Gulf News)</a></li>
+      <li><a href="https://www.arabnews.pk/business/saudi-arabia-unemployment-falls-to-3-as-labor-market-expands-3002761" target="_blank" rel="noopener">بطالة السعوديين 6.5%، الربع الثاني 2026 (Arab News)</a></li>
+      <li><a href="https://www.alwatan.com.sa/article/1190473" target="_blank" rel="noopener">توظيف خريجي الجامعات خلال 6 أشهر: 43.34% في 2025 (الوطن)</a></li>
+      <li><a href="https://www.okaz.com.sa/news/local/2204370" target="_blank" rel="noopener">من 13.3% إلى 44.43%، تقرير برنامج تنمية القدرات البشرية (عكاظ)</a></li>
+    </ol>
+  </div></section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 1) البيانات ============ */
+// خريجو 2019 حسب التخصص ونسبة من توظف حتى أكتوبر 2020 (المرصد الوطني للعمل)
+const FIELDS = [
+  {id:'pharm',  name:'العلوم الصيدلية',                     n:1824,  r:.77, g:'health'},
+  {id:'eng',    name:'العلوم الهندسية',                      n:5472,  r:.73, g:'eng'},
+  {id:'techcol',name:'الكليات التقنية والصناعية',             n:1003,  r:.72, g:'tvet'},
+  {id:'med',    name:'الطب البشري',                          n:2272,  r:.57, g:'health'},
+  {id:'dent',   name:'طب الأسنان',                           n:1379,  r:.56, g:'health'},
+  {id:'medsci', name:'العلوم الطبية والتطبيقية',              n:7983,  r:.55, g:'health'},
+  {id:'tvtc',   name:'التدريب التقني والمهني',                n:29068, r:.54, g:'tvet'},
+  {id:'bus',    name:'الاقتصاد والإدارة',                     n:52897, r:.44, g:'bus'},
+  {id:'law',    name:'القانون والعلوم السياسية',              n:8736,  r:.44, g:'bus'},
+  {id:'other',  name:'تخصصات أخرى',                          n:730,   r:.43, g:'other'},
+  {id:'edu',    name:'التربية والتعليم',                      n:15453, r:.41, g:'edu'},
+  {id:'cs',     name:'الحاسب وتقنية المعلومات',               n:9328,  r:.40, g:'cs'},
+  {id:'arts',   name:'الآداب والعلوم الاجتماعية والإنسانية',  n:28762, r:.35, g:'arts'},
+  {id:'agri',   name:'العلوم الزراعية والغذائية والبيئية',     n:1618,  r:.35, g:'sci'},
+  {id:'islam',  name:'الدراسات الإسلامية والشرعية',           n:27020, r:.35, g:'islam'},
+  {id:'nat',    name:'العلوم الطبيعية',                       n:15614, r:.31, g:'sci'},
+  {id:'homeec', name:'الفنون والاقتصاد المنزلي',              n:2413,  r:.31, g:'arts'},
+];
+const GROUPS = {
+  bus:{name:'الأعمال والقانون'}, arts:{name:'الآداب والفنون'}, tvet:{name:'التقني والمهني'},
+  islam:{name:'الدراسات الإسلامية'}, sci:{name:'العلوم الطبيعية'}, edu:{name:'التربية'},
+  health:{name:'الصحة'}, cs:{name:'الحاسب'}, eng:{name:'الهندسة'}, other:{name:'أخرى'}
+};
+// مسميات مقترحة للبحث في لينكد إن حسب مجموعة التخصص
+const TITLES = {
+  bus:['Business Analyst','Data Analyst','HR Specialist','Accountant','Operations Coordinator'],
+  cs:['Data Analyst','IT Support Specialist','Software Developer','Cybersecurity Analyst','Cloud Support'],
+  eng:['Project Engineer','Site Engineer','Maintenance Engineer','QA/QC Engineer','Planning Engineer'],
+  health:['Pharmacist','Clinical Specialist','Medical Coordinator','Healthcare Data Analyst','Quality Specialist'],
+  edu:['Teacher','Training Specialist','Instructional Designer','Learning and Development'],
+  arts:['Content Writer','Social Media Specialist','HR Coordinator','Customer Experience','Translator'],
+  islam:['Sharia Compliance','Islamic Banking','Teacher','Legal Researcher','Customer Service'],
+  sci:['Lab Specialist','Quality Control','Environmental Specialist','Data Analyst'],
+  tvet:['Technician','Maintenance Technician','IT Technician','Electrical Technician'],
+  other:['Customer Service','Administrative Assistant','Sales Specialist','Data Entry']
+};
+const UNIT = 100; // كل نقطة = 100 خريج
+
+/* ============ 2) تجهيز النقاط ============ */
+const COLORS = { base:[107,117,144], teal:[79,209,197], gold:[245,185,66], red:[255,122,107], dim:[46,52,70], white:[233,236,243] };
+let particles = [];
+const groupList = Object.keys(GROUPS).map(k=>({key:k, name:GROUPS[k].name, n:0, emp:0, dots:[]}));
+const gIndex = Object.fromEntries(groupList.map(g=>[g.key,g]));
+let totalN=0, totalEmp=0;
+FIELDS.forEach(f=>{
+  const k = Math.max(1, Math.round(f.n/UNIT));
+  const e = Math.round(k*f.r);
+  totalN += f.n; totalEmp += f.n*f.r;
+  const g = gIndex[f.g]; g.n += f.n; g.emp += f.n*f.r;
+  for(let i=0;i<k;i++){
+    const p = {field:f.id, group:f.g, emp:i<e, x:0,y:0,r:0,a:0, ox:0,oy:0, tx:0,ty:0,tr:1.4,ta:.6,
+               c:[...COLORS.base], tc:COLORS.base, seed:Math.random()*1000};
+    particles.push(p); g.dots.push(p);
+  }
+});
+groupList.forEach(g=>shuffle(g.dots));
+groupList.sort((a,b)=>b.n-a.n);
+const order = shuffle(particles.slice()); // ترتيب عشوائي لاستخدامه في الأشكال الأخرى
+document.getElementById('empRate').textContent = Math.round(totalEmp/totalN*100)+'%';
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ============ 2) الرسم على Canvas ============ */
+const cv = document.getElementById('viz'), ctx = cv.getContext('2d');
+let W=0, H=0, DPR=1;
+// نخلي الـ Canvas بحجم الشاشة، ونضاعف الدقة لشاشات الجوال الحادة
+let BG=null;
+// مكان الإصبع أو الماوس
+const ptr={x:-9999,y:-9999,a:0,on:false};
+function ptrAt(x,y){ ptr.x=x; ptr.y=y; ptr.on=true; }
+addEventListener('mousemove',e=>ptrAt(e.clientX,e.clientY),{passive:true});
+addEventListener('touchstart',e=>{const t=e.touches[0]; ptrAt(t.clientX,t.clientY);},{passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0]; ptrAt(t.clientX,t.clientY);},{passive:true});
+addEventListener('touchend',()=>ptr.on=false,{passive:true});
+document.documentElement.addEventListener('mouseleave',()=>ptr.on=false);
+// خلفية بتدرج خفيف بدل اللون المسطح
+function makeBG(){ const g=ctx.createRadialGradient(W*.5,H*.35,0,W*.5,H*.35,Math.max(W,H)*.8);
+  g.addColorStop(0,'#141a2a'); g.addColorStop(1,'#07090f'); return g; }
+function resize(){
+  BG=null;
+  DPR = Math.min(window.devicePixelRatio||1, 3);
+  W = innerWidth; H = innerHeight;
+  cv.width = W*DPR; cv.height = H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+// المساحة اللي ترسم فيها النقاط (فوق في الجوال، يسار في الكمبيوتر)
+function region(){
+  return W < 900 ? {x:W*.03, y:H*.075, w:W*.94, h:H*.5}
+                 : {x:W*.04, y:H*.08, w:W*.52, h:H*.84};
+}
+// نعطي النقطة هدف جديد: مكان، حجم، لون، شفافية
+function set(p,x,y,r,col,a){p.tx=x;p.ty=y;p.tr=r;p.tc=col;p.ta=a}
+function dpx(){return W<900?1:1.25}
+let mode='scatter', labels=[], youP=null, t0=performance.now();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let youField=null;                                   // التخصص اللي يختاره الزائر (الدرس 7)
+const youGroup=()=>youField?youField.g:null;
+
+/* ============ 3) الأشكال ============ */
+const L = {
+  scatter(){ mode='scatter'; labels=[];
+    particles.forEach(p=>set(p, Math.random()*W, Math.random()*H, (1.2+Math.random()*1.2)*dpx(), COLORS.base, .35+Math.random()*.4)); },
+
+  oneCircle(){ mode='circle'; labels=[];
+    const R=region(), cx=R.x+R.w/2, cy=R.y+R.h/2;
+    const c = Math.min(R.w,R.h)*.47/Math.sqrt(order.length);
+    order.forEach((p,i)=>{ const a=i*2.39996, rr=c*Math.sqrt(i+.5);
+      set(p, cx+Math.cos(a)*rr, cy+Math.sin(a)*rr, Math.max(1.1,c*.55), COLORS.white, .9); }); },
+
+  clusters(kind){ mode='clusters'; labels=[];
+    // 9 مجموعات رئيسية في شبكة 3×3، و«أخرى» (7 نقاط بس) في زاوية الخانة الأخيرة
+    const main=groupList.filter(g=>g.key!=='other'), oth=gIndex.other;
+    const R=region(), cols=3, rows=Math.ceil(main.length/cols);
+    const cw=R.w/cols, ch=R.h/rows, lab=34;
+    const maxDots=Math.max(...main.map(g=>g.dots.length));
+    const c = Math.min(cw*.9, ch-lab)/2/Math.sqrt(maxDots);
+    const dr = Math.max(1.1, c*.55);
+    const fs = W<900?12.5:14;
+    const place=(g,cx,cy,labelY,size,noSub)=>{
+      g.dots.forEach((p,i)=>{
+        const a=i*2.39996, rr=c*Math.sqrt(i+.5);
+        let col0=COLORS.base, al=1;
+        if(kind==='emp'){ col0 = p.emp?COLORS.teal:COLORS.dim; al = 1; }
+        if(kind==='ext'){
+          const hot = (p.field==='eng'||p.field==='pharm'), cold = p.field==='nat';
+          col0 = hot?(p.emp?COLORS.teal:COLORS.dim):cold?(p.emp?COLORS.red:COLORS.dim):COLORS.dim;
+          al = (hot||cold)?1:.18;
+        }
+        if(kind==='you'){ col0 = p.group===youGroup()? (p.emp?COLORS.teal:COLORS.base) : COLORS.dim; al = p.group===youGroup()?1:.25; }
+        set(p, cx+Math.cos(a)*rr, cy+Math.sin(a)*rr, dr, col0, al);
+      });
+      let sub = Math.round(g.n/1000*10)/10+' ألف';
+      if(kind==='emp') sub = Math.round(g.emp/g.n*100)+'% توظفوا';
+      if(kind==='ext'||noSub) sub = '';
+      let hi = kind!=='ext' || g.key==='eng'||g.key==='health'||g.key==='sci';
+      if(kind==='you') hi = g.key===youGroup();
+      labels.push({text:g.name, sub, x:cx, y:labelY, a:0, ta:hi?1:.35, size});
+    };
+    main.forEach((g,gi)=>{
+      const col=gi%cols, row=Math.floor(gi/cols);
+      const cx = R.x + R.w - (col+.5)*cw;            // من اليمين لليسار
+      const cy = R.y + row*ch + (ch-lab)/2;
+      const rad = c*Math.sqrt(g.dots.length);
+      place(g, cx, cy, Math.min(cy+rad+18, R.y+row*ch+ch-14), fs);
+    });
+    const lastRow=rows-1, ocx=R.x+cw*.14, ocy=R.y+lastRow*ch+(ch-lab)/2;
+    place(oth, ocx, ocy, ocy-12, fs-2, true);
+    if(kind==='you' && youField){
+      const g=gIndex[youGroup()];
+      const pool = g.dots.filter(p=>p.field===youField.id);
+      youP = pool[Math.floor(Math.random()*pool.length)] || g.dots[0];
+      youP.tc = COLORS.gold; youP.ta = 1; youP.tr = Math.max(4, dr*3.2);
+    } else youP=null;
+  },
+
+  bars(){ mode='bars';
+    const R=region(), per=8; R.h = W<900 ? Math.min(R.h*.86, H*.42) : R.h*.86;
+    const data=[{d:HOLD_MAX,you:true,c:COLORS.gold},
+                {d:320,t:'الصحة • الأعمال والقانون',c:COLORS.red},
+                {d:273,t:'المتوسط لكل الخريجين',c:COLORS.base},
+                {d:200,t:'الهندسة • الزراعة',c:COLORS.teal}];
+    const n=data.length, maxCols=Math.ceil(HOLD_MAX/per);
+    const sp=Math.min(R.w*.92/maxCols, R.h/(n*per+n*3));
+    const blockH=per*sp, gap=(R.h-n*blockH)/n;
+    labels=[]; holdBar=[]; let k=0;
+    data.forEach((b,bi)=>{
+      const top=R.y+gap*.85+bi*(blockH+gap);
+      const right=R.x+R.w-(R.w-maxCols*sp)/2;
+      for(let i=0;i<b.d;i++){
+        const col=Math.floor(i/per), row=i%per, p=order[k++];
+        set(p, right-col*sp-sp/2, top+row*sp+sp/2, sp*.36, b.c, b.you?(i<holdDays?1:0):.95);
+        if(b.you) holdBar.push(p);
+      }
+      const lab={text:b.you?youLabel():b.t+'  •  '+b.d+' يوم', sub:'', x:right, y:top-10, a:0, ta:1, size:W<900?12:14, align:'right'};
+      if(b.you){ lab.color='#f5b942'; holdLabel=lab; }
+      labels.push(lab);
+    });
+    for(;k<order.length;k++){ const p=order[k]; set(p,p.x,p.y,p.tr,COLORS.dim,0); }
+  },
+
+  // لعبة الوزير: 100 نقطة كبيرة، كل نقطة = خريج
+  sim(){ mode='clusters'; labels=[]; youP=null;
+    particles.forEach(p=>set(p,p.x,p.y,p.tr,COLORS.dim,0));
+    const R0=region(), R = W<900 ? {x:R0.x, y:H*.075, w:R0.w, h:H*.2} : R0;
+    const cols=3, rows=3, cw=R.w/cols, ch=R.h/rows, lab=W<900?2:34;
+    const maxN=Math.max(30, ...simMain.map(g=>simMap[g.key].length));
+    const c=Math.min(cw*.9, ch-lab)/2/Math.sqrt(maxN), dr=c*.62;
+    simMain.forEach((g,gi)=>{
+      const col=gi%cols, row=Math.floor(gi/cols);
+      const cx=R.x+R.w-(col+.5)*cw, cy=R.y+row*ch+(ch-lab)/2;
+      const arr=simMap[g.key], ne=Math.round(arr.length*gRate(g.key));
+      arr.forEach((p,i)=>{ const a=i*2.39996, rr=c*Math.sqrt(i+.5);
+        set(p, cx+Math.cos(a)*rr, cy+Math.sin(a)*rr, dr, i<ne?COLORS.teal:COLORS.base, 1); });
+      if(W>=900){ const rad=c*Math.sqrt(Math.max(1,arr.length))+dr;
+        labels.push({text:g.name, sub:arr.length+' خريج', x:cx, y:Math.min(cy+rad+18, R.y+row*ch+ch-22), a:1, ta:1, size:14}); }
+    });
+    // الخريجين اللي شلتهم ينتظرون تخصص: صف ذهبي تحت
+    const pool=simMap.pool, per=Math.max(1,Math.floor(R.w/(dr*3.2))), py=R.y+R.h+(W<900?6:-4);
+    pool.forEach((p,i)=>{ const r=Math.floor(i/per), n=Math.min(per,pool.length-r*per), k=i%per;
+      set(p, R.x+R.w/2+((n-1)/2-k)*dr*3.2, py+r*dr*3.2, dr, COLORS.gold, 1); });
+    if(pool.length) labels.push({text:'ينتظرون تخصص', sub:'', x:R.x+R.w/2, y:py-dr*2-4, a:1, ta:1, size:W<900?10.5:13, color:'#f5b942'});
+  },
+
+  grid(n,color){ mode='grid'; labels=[];
+    const R=region(), s=Math.min(R.w,R.h)*.9/10, ox=R.x+R.w/2+s*5, oy=R.y+R.h/2-s*5;
+    order.forEach((p,i)=>{
+      if(i<100){ const col=i%10,row=Math.floor(i/10);
+        set(p, ox-col*s-s/2, oy+row*s+s/2, s*.34, i<n?color:COLORS.dim, i<n?1:.9);
+      } else set(p,p.x,p.y,p.tr,COLORS.dim,0);
+    });
+  }
+};
+
+let current=-1;
+const LAYOUTS = {
+  0:()=>L.scatter(), 1:()=>L.oneCircle(), 2:()=>L.clusters('plain'), 3:()=>L.clusters('emp'),
+  4:()=>L.clusters('ext'), 5:()=>L.bars(), 6:()=>L.grid(14,COLORS.red), 7:()=>L.grid(43,COLORS.teal),
+  8:()=> youField? L.clusters('you') : L.clusters('emp'), 10:()=>L.sim(), 9:()=>{L.scatter(); particles.forEach(p=>p.ta=.25)}
+};
+
+function frame(now){
+  const t=(now-t0)/1000, k=reduce?1:.075;
+  ptr.a += ((ptr.on&&!reduce?1:0)-ptr.a)*.12;   // قوة الإصبع تظهر وتختفي بنعومة
+  const PR = W<900?85:120;                        // نصف قطر منطقة الدفع
+  ctx.clearRect(0,0,W,H);
+  ctx.globalAlpha=1; ctx.fillStyle=BG||(BG=makeBG()); ctx.fillRect(0,0,W,H);
+  for(const p of particles){
+    p.x+=(p.tx-p.x)*k; p.y+=(p.ty-p.y)*k; p.r+=(p.tr-p.r)*k; p.a+=(p.ta-p.a)*k;
+    for(let i=0;i<3;i++) p.c[i]+=(p.tc[i]-p.c[i])*k;
+    if(p.a<.01) continue;
+    let x=p.x, y=p.y;
+    if(mode==='scatter' && !reduce){ x+=Math.sin(t*.6+p.seed)*6; y+=Math.cos(t*.5+p.seed)*6; }
+    // النقاط تهرب من الإصبع: كل ما كانت أقرب، انبعدت أكثر
+    let tox=0, toy=0;
+    if(ptr.a>.01){ const dx=x-ptr.x, dy=y-ptr.y, d=Math.sqrt(dx*dx+dy*dy)||1;
+      if(d<PR){ const q=1-d/PR, f=PR*.55*q*q*ptr.a; tox=dx/d*f; toy=dy/d*f; } }
+    p.ox+=(tox-p.ox)*.2; p.oy+=(toy-p.oy)*.2;   // ترجع لمكانها بنعومة
+    x+=p.ox; y+=p.oy;
+    ctx.globalAlpha=p.a;
+    ctx.fillStyle=`rgb(${p.c[0]|0},${p.c[1]|0},${p.c[2]|0})`;
+    ctx.beginPath(); ctx.arc(x,y,Math.max(.4,p.r),0,6.2832); ctx.fill();
+  }
+  // نقطتك: حلقة نابضة
+  if(youP){
+    const pr = youP.r*2 + (reduce?0:Math.sin(t*3)*3);
+    ctx.globalAlpha=.9; ctx.strokeStyle='#f5b942'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.arc(youP.x,youP.y,pr+4,0,6.2832); ctx.stroke();
+    ctx.globalAlpha=1; ctx.fillStyle='#f5b942'; ctx.font=`700 13px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.textAlign='center'; ctx.direction='rtl'; ctx.fillText('أنت', youP.x, youP.y-pr-10);
+  }
+  // العناوين
+  const ff=getComputedStyle(document.body).fontFamily;
+  for(const l of labels){
+    l.a+=(l.ta-l.a)*.08; ctx.globalAlpha=l.a; ctx.direction='rtl';
+    ctx.textAlign=l.align||'center';
+    ctx.fillStyle=l.color||'#e9ecf3'; ctx.font=`700 ${l.size}px ${ff}`; ctx.fillText(l.text,l.x,l.y);
+    if(l.sub){ ctx.fillStyle='#8b93a7'; ctx.font=`400 ${l.size-1}px ${ff}`; ctx.fillText(l.sub,l.x,l.y+l.size+3); }
+  }
+  ctx.globalAlpha=1;
+  requestAnimationFrame(frame);
+}
+
+/* ============ 4) السكرول: كل قسم يغير الشكل ============ */
+function setStep(s){ if(s===current) return; current=s; LAYOUTS[s]&&LAYOUTS[s](); countUp(s); progUpdate(s); }
+// شريط التقدم: يرتب الفصول حسب ترتيبها في الصفحة
+const CH=[...document.querySelectorAll('[data-step]')].map(el=>+el.dataset.step);
+const progEl=document.getElementById('prog'), segsEl=progEl.querySelector('.segs'), chapEl=progEl.querySelector('.chap');
+for(let i=1;i<CH.length;i++) segsEl.appendChild(document.createElement('i'));
+function progUpdate(s){
+  const idx=CH.indexOf(s);
+  progEl.classList.toggle('show', idx>0);
+  [...segsEl.children].forEach((e,i)=>e.classList.toggle('on', i<idx));
+  chapEl.textContent=`الفصل ${idx} من ${CH.length-1}`;
+}
+const io = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting) setStep(+e.target.dataset.step); });
+},{rootMargin:'-45% 0px -45% 0px'});
+document.querySelectorAll('[data-step]').forEach(el=>io.observe(el));
+
+const counted=new Set();
+function countUp(s){
+  const el=document.querySelector(`[data-step="${s}"] [data-count]`);
+  if(!el||counted.has(s)||reduce) return; counted.add(s);
+  const end=+el.dataset.count, st=performance.now();
+  (function tick(n){ const q=Math.min(1,(n-st)/1400), v=Math.round(end*(1-Math.pow(1-q,3)));
+    el.textContent=v.toLocaleString('en-US'); if(q<1) requestAnimationFrame(tick); })(st);
+}
+
+/* ============ 5) "وأنت؟" ============ */
+// الكليات وتخصصاتها: كل تخصص مربوط بمجال من بيانات FIELDS
+const MAJORS = [
+  {c:'كلية الحاسب وتقنية المعلومات', m:[['علوم الحاسب','cs'],['هندسة الحاسب الآلي','cs'],['نظم المعلومات','cs'],['تقنية المعلومات','cs'],['هندسة البرمجيات','cs'],['الأمن السيبراني','cs'],['علوم البيانات والذكاء الاصطناعي','cs']]},
+  {c:'كلية إدارة الأعمال', m:[['إدارة الأعمال','bus'],['نظم المعلومات الإدارية','bus'],['المحاسبة','bus'],['المالية','bus'],['التسويق','bus'],['الموارد البشرية','bus'],['الاقتصاد','bus'],['الإدارة العامة','bus']]},
+  {c:'كلية الهندسة', m:[['الهندسة المدنية','eng'],['الهندسة الكهربائية','eng'],['الهندسة الميكانيكية','eng'],['الهندسة الصناعية','eng'],['الهندسة الكيميائية','eng'],['الهندسة المعمارية','eng']]},
+  {c:'كلية الطب', m:[['الطب والجراحة','med']]},
+  {c:'كلية طب الأسنان', m:[['طب الأسنان','dent']]},
+  {c:'كلية الصيدلة', m:[['الصيدلة','pharm']]},
+  {c:'كلية العلوم الطبية التطبيقية', m:[['التمريض','medsci'],['المختبرات الطبية','medsci'],['العلاج الطبيعي','medsci'],['الأشعة','medsci'],['التغذية الإكلينيكية','medsci'],['الصحة العامة','medsci']]},
+  {c:'كلية العلوم', m:[['الرياضيات','nat'],['الإحصاء','nat'],['الفيزياء','nat'],['الكيمياء','nat'],['الأحياء','nat']]},
+  {c:'كلية الزراعة والأغذية', m:[['علوم الأغذية','agri'],['الإنتاج النباتي','agri'],['العلوم البيئية','agri']]},
+  {c:'كلية التربية', m:[['المناهج وطرق التدريس','edu'],['التربية الخاصة','edu'],['رياض الأطفال','edu'],['التربية البدنية','edu'],['الإدارة التربوية','edu']]},
+  {c:'كلية الآداب والعلوم الإنسانية', m:[['اللغة العربية','arts'],['اللغة الإنجليزية','arts'],['الترجمة','arts'],['التاريخ','arts'],['الجغرافيا','arts'],['علم الاجتماع','arts'],['علم النفس','arts'],['الإعلام','arts']]},
+  {c:'كلية الشريعة والأنظمة', m:[['القانون (الأنظمة)','law'],['العلوم السياسية','law'],['الشريعة','islam'],['أصول الدين','islam'],['الدراسات الإسلامية','islam']]},
+  {c:'كلية التصاميم والفنون', m:[['التصميم الجرافيكي','homeec'],['التصميم الداخلي','homeec'],['تصميم الأزياء','homeec'],['الاقتصاد المنزلي','homeec']]},
+  {c:'الكلية التقنية (التدريب التقني والمهني)', m:[['تقنية الحاسب','tvtc'],['التقنية الكهربائية','tvtc'],['التقنية الميكانيكية','tvtc'],['الإدارة المكتبية','tvtc']]},
+  {c:'الكليات الصناعية (الجبيل وينبع)', m:[['التقنية الصناعية','techcol']]},
+  {c:'أخرى', m:[['تخصص آخر','other']]}
+];
+const sel=document.getElementById('field');
+const ph=document.createElement('option'); ph.value=''; ph.textContent='اختر تخصصك'; ph.disabled=true; ph.selected=true; sel.appendChild(ph);
+MAJORS.forEach((col,ci)=>{
+  const og=document.createElement('optgroup'); og.label=col.c;          // اسم الكلية
+  col.m.forEach(([name],mi)=>{                                          // تخصصاتها تحتها
+    const o=document.createElement('option'); o.value=ci+'-'+mi; o.textContent=name; og.appendChild(o);
+  });
+  sel.appendChild(og);
+});
+let youMajor='';
+let gender='m';
+document.querySelectorAll('#gender button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#gender button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); gender=b.dataset.g;
+});
+function waitFor(f,g){
+  if(f.g==='health') return {d:320,t:'يوم، متوسط انتظار خريجي الصحة لأول وظيفة'};
+  if(f.g==='bus') return {d:320,t:'يوم، متوسط انتظار خريجي الأعمال والقانون لأول وظيفة'};
+  if(f.g==='eng') return {d:200,t:'يوم، متوسط انتظار خريجي الهندسة لأول وظيفة'};
+  if(f.id==='agri') return {d:200,t:'يوم، متوسط انتظار خريجي الزراعة لأول وظيفة'};
+  return g==='f'?{d:295,t:'يوم، متوسط انتظار الخريجات لأول وظيفة'}:{d:251,t:'يوم، متوسط انتظار الخريجين لأول وظيفة'};
+}
+function searchString(){ return (TITLES[youField.g]||[]).map(t=>`"${t}"`).join(' OR '); }
+
+document.getElementById('go').onclick=()=>{
+  if(!sel.value){ toast('اختر تخصصك أول'); return; }
+  const [ci,mi]=sel.value.split('-').map(Number);
+  const [mName,fid]=MAJORS[ci].m[mi];
+  youMajor=mName; youField=FIELDS.find(f=>f.id===fid);
+  const w=waitFor(youField,gender);
+  document.getElementById('rRate').textContent=Math.round(youField.r*100)+'%';
+  document.getElementById('rRateT').textContent=`من خريجي مجال «${youField.name}»، اللي منه تخصصك ${youMajor}، توظفوا خلال سنة تقريبًا (المتوسط العام ${Math.round(totalEmp/totalN*100)}%)`;
+  document.getElementById('rWait').textContent=w.d;
+  document.getElementById('rWaitT').textContent=w.t;
+  const chips=document.getElementById('rChips'); chips.innerHTML='';
+  (TITLES[youField.g]||[]).forEach(t=>{const s=document.createElement('span');s.className='chip';s.textContent=t;chips.appendChild(s)});
+  document.getElementById('result').classList.add('show');
+  current=-1; setStep(8);
+};
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+document.getElementById('copy').onclick=async()=>{
+  const s=searchString();
+  try{ await navigator.clipboard.writeText(s); toast('انتسخ البحث ✓ الصقه في لينكد إن'); }
+  catch(e){ prompt('انسخ البحث:', s); }
+};
+
+/* بطاقة المشاركة: صورة 1080×1350 تنرسم بالكود */
+async function makeCard(){
+  await document.fonts.ready;
+  const c=document.createElement('canvas'); c.width=1080; c.height=1350;
+  const x=c.getContext('2d'), F='"IBM Plex Sans Arabic", Tahoma, sans-serif';
+  const rr=(X,Y,w,h,r)=>{ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); };
+  // الخلفية
+  const bg=x.createRadialGradient(540,0,0,540,0,1400); bg.addColorStop(0,'#1c2338'); bg.addColorStop(.55,'#0a0d16'); bg.addColorStop(1,'#07090f');
+  x.fillStyle=bg; x.fillRect(0,0,1080,1350);
+  // آلاف الخريجين حول نقطتك
+  const cx=540, cy=370;
+  for(let i=0;i<900;i++){ const a=i*2.39996, r=13.5*Math.sqrt(i+.5), fade=Math.max(0,1-r/390);
+    x.globalAlpha=.12+.55*fade; x.fillStyle=i%3===0?'#4fd1c5':'#56607a';
+    x.beginPath(); x.arc(cx+Math.cos(a)*r, cy+Math.sin(a)*r, 4.4, 0, 6.283); x.fill(); }
+  x.globalAlpha=1;
+  const gl=x.createRadialGradient(cx,cy,0,cx,cy,115); gl.addColorStop(0,'rgba(245,185,66,.38)'); gl.addColorStop(1,'rgba(245,185,66,0)');
+  x.fillStyle=gl; x.beginPath(); x.arc(cx,cy,115,0,6.283); x.fill();
+  x.fillStyle='#f5b942'; x.beginPath(); x.arc(cx,cy,25,0,6.283); x.fill();
+  x.strokeStyle='rgba(245,185,66,.85)'; x.lineWidth=4; x.beginPath(); x.arc(cx,cy,47,0,6.283); x.stroke();
+  x.strokeStyle='rgba(245,185,66,.3)'; x.beginPath(); x.arc(cx,cy,73,0,6.283); x.stroke();
+  x.direction='rtl'; x.textAlign='center'; x.fillStyle='#f5b942'; x.font=`700 32px ${F}`; x.fillText('أنت',cx,cy-94);
+  // الرأس
+  x.textAlign='right'; x.fillStyle='#fff'; x.font=`700 40px ${F}`; x.fillText('وين يروحون؟',1010,100);
+  x.textAlign='left'; x.fillStyle='#8d95a8'; x.font=`400 28px ${F}`; x.fillText('رحلة الخريج السعودي بالأرقام',70,98);
+  // التخصص
+  x.textAlign='right'; x.fillStyle='#aeb5c4'; x.font=`400 36px ${F}`; x.fillText(gender==='f'?'أنا خريجة':'أنا خريج',1010,720);
+  let fs=84; x.font=`700 ${fs}px ${F}`; while(x.measureText(youMajor).width>940 && fs>48){ fs-=4; x.font=`700 ${fs}px ${F}`; }
+  x.fillStyle='#fff'; x.fillText(youMajor,1010,815);
+  // الرقمين
+  const w=waitFor(youField,gender), tiles=[
+    {v:Math.round(youField.r*100)+'%', l:'من خريجي مجالي توظفوا خلال سنة', c:'#7ff0e5', X:550},
+    {v:String(w.d), l:'يوم متوسط الانتظار لأول وظيفة', c:'#f5b942', X:70}];
+  tiles.forEach(t=>{
+    rr(t.X,860,460,190,34); x.fillStyle='rgba(255,255,255,.05)'; x.fill(); x.strokeStyle='rgba(255,255,255,.09)'; x.lineWidth=2; x.stroke();
+    x.textAlign='right'; x.direction='ltr'; x.fillStyle=t.c; x.font=`700 92px ${F}`; x.fillText(t.v,t.X+430,962);
+    x.direction='rtl'; x.fillStyle='#aeb5c4'; x.font=`400 27px ${F}`; x.fillText(t.l,t.X+430,1015);
+  });
+  // مسميات الوظائف
+  x.textAlign='right'; x.direction='rtl'; x.fillStyle='#aeb5c4'; x.font=`400 28px ${F}`;
+  x.fillText('مسميات أدوّر عليها في لينكد إن:',1010,1110);
+  x.font=`500 26px ${F}`; x.direction='ltr';
+  let px=1010, py=1135, row=0;
+  for(const t of (TITLES[youField.g]||[])){
+    const tw=x.measureText(t).width+44;
+    if(px-tw<70){ row++; if(row>1) break; px=1010; py+=64; }
+    rr(px-tw,py,tw,52,26); x.fillStyle='rgba(79,209,197,.1)'; x.fill(); x.strokeStyle='rgba(79,209,197,.35)'; x.lineWidth=2; x.stroke();
+    x.fillStyle='#bff5ef'; x.textAlign='center'; x.fillText(t,px-tw/2,py+35); x.textAlign='right';
+    px-=tw+12;
+  }
+  // التذييل
+  x.direction='rtl'; x.textAlign='right'; x.fillStyle='#8d95a8'; x.font=`400 25px ${F}`; x.fillText('شوف نقطتك أنت ←',1010,1300);
+  x.direction='ltr'; x.textAlign='left'; x.fillStyle='#cfd4df'; x.fillText('abdulkarim-almalki.github.io/graduate-journey',70,1300);
+  return c;
+}
+document.getElementById('share').onclick=async()=>{
+  if(!youField) return;
+  const c=await makeCard();
+  c.toBlob(async b=>{
+    const file=new File([b],'my-dot.png',{type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], title:'وين يروحون؟', text:'شوف نقطتك بين خريجي السعودية'}); return; }catch(e){ if(e.name==='AbortError') return; }
+    }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='my-dot.png'; a.click();
+    toast('تحملت البطاقة ✓');
+  },'image/png');
+};
+
+/* ============ 6) اضغط مطوّل: عِش الانتظار ============ */
+const HOLD_MAX=365, HOLD_SPEED=55;          // 55 يوم بالثانية: 273 يوم تقريبًا في 5 ثواني
+let holdDays=0, holdBar=[], holdLabel=null, holding=false, holdLast=0;
+const holdBtn=document.getElementById('hold'), holdMsg=document.getElementById('holdMsg'), holdNum=document.getElementById('holdDays');
+const MILES=[[200,'هنا عادةً يلقى خريج <b>الهندسة</b> أول وظيفة: 200 يوم.'],
+             [273,'هنا تقريبًا يلقى <b>الخريج العادي</b> أول وظيفة: 273 يوم.'],
+             [320,'وهنا خريجو <b>الصحة والأعمال</b>: 320 يوم.']];
+function youLabel(){ return holdDays>=1 ? `صبرك أنت  •  ${Math.floor(holdDays)} يوم` : 'صبرك أنت  •  اضغط الزر تحت'; }
+function holdPaint(){
+  const d=Math.floor(holdDays);
+  holdNum.textContent=d;
+  holdBar.forEach((p,i)=>{ p.ta = i<d?1:0; });
+  if(holdLabel) holdLabel.text=youLabel();
+  let m='الأيام تمشي... كمّل ضاغط';
+  for(const [day,txt] of MILES) if(d>=day) m=txt;
+  holdMsg.innerHTML=m;
+}
+function holdTick(now){
+  if(!holding) return;
+  const before=Math.floor(holdDays);
+  holdDays=Math.min(HOLD_MAX, holdDays+(now-holdLast)/1000*HOLD_SPEED); holdLast=now;
+  const after=Math.floor(holdDays);
+  if(navigator.vibrate && MILES.some(([d])=>before<d && after>=d)) navigator.vibrate(25);
+  holdPaint();
+  if(holdDays>=HOLD_MAX) return holdEnd();
+  requestAnimationFrame(holdTick);
+}
+function holdStart(e){
+  if(e) e.preventDefault();
+  if(holding) return;
+  if(current!==5) setStep(5);
+  holding=true; holdDays=0; holdBtn.classList.add('on'); holdPaint();
+  holdLast=performance.now(); requestAnimationFrame(holdTick);
+}
+function holdEnd(){
+  if(!holding) return;
+  holding=false; holdBtn.classList.remove('on');
+  const d=Math.floor(holdDays);
+  holdMsg.innerHTML = d>=HOLD_MAX ? 'سنة كاملة! وفيه خريجين للحين يدوّرون بعدها.'
+    : d<273 ? `صبرت <b>${d} يوم</b> بس... والخريج الحقيقي ينتظر <b>273 يوم</b> في المتوسط.`
+    : `صبرت <b>${d} يوم</b> وتجاوزت المتوسط. تخيّل تعيشها يوم بيوم.`;
+}
+holdBtn.addEventListener('pointerdown',holdStart);
+['pointerup','pointerleave','pointercancel'].forEach(ev=>holdBtn.addEventListener(ev,holdEnd));
+holdBtn.addEventListener('contextmenu',e=>e.preventDefault());
+holdBtn.addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter') && !e.repeat) holdStart(e); });
+holdBtn.addEventListener('keyup',e=>{ if(e.key===' '||e.key==='Enter') holdEnd(); });
+
+/* ============ 7) لو كنت وزير التعليم ============ */
+// الدفعة مصغّرة لـ 100 خريج بنفس توزيع 2019 الحقيقي
+const SIM_BASE={bus:29, arts:15, tvet:14, islam:13, sci:8, edu:7, health:7, cs:4, eng:3}, SIM_GOAL=50;
+const simMain=groupList.filter(g=>g.key!=='other');
+const gRate=k=>gIndex[k].emp/gIndex[k].n;          // نسبة توظيف المجال
+const simDots=order.slice(0,100);
+let simMap;
+function simReset(){
+  simMap={pool:[]}; let k=0;
+  simMain.forEach(g=>{ simMap[g.key]=simDots.slice(k,k+SIM_BASE[g.key]); k+=SIM_BASE[g.key]; });
+}
+simReset();
+const simEmployed=()=>simMain.reduce((s,g)=>s+simMap[g.key].length*gRate(g.key),0);
+let simHint='';
+function simMove(k,dir,tile){
+  if(dir<0){
+    if(!simMap[k].length) return;
+    simMap.pool.push(simMap[k].pop()); simHint='';
+  } else {
+    if(!simMap.pool.length){ simHint='شيل خريج أول بزر <b>−</b> من تخصص ثاني'; tile.classList.remove('no'); void tile.offsetWidth; tile.classList.add('no'); simRender(); return; }
+    simMap[k].push(simMap.pool.pop()); simHint='';
+  }
+  tile.classList.remove('up','down'); tile.classList.add(dir>0?'up':'down');
+  clearTimeout(tile._t); tile._t=setTimeout(()=>tile.classList.remove('up','down'),600);
+  simRender(); if(current===10) L.sim();
+}
+const tilesEl=document.getElementById('tiles');
+const badgeCls=r=>r>=.55?'bg-g':r>=.40?'bg-a':'bg-r';
+const SHORT={bus:'الأعمال',arts:'الآداب',tvet:'التقني',islam:'الإسلامية',sci:'العلوم',edu:'التربية',health:'الصحة',cs:'الحاسب',eng:'الهندسة'};
+simMain.forEach(g=>{
+  const t=document.createElement('div'); t.className='tile'; t.dataset.k=g.key;
+  t.innerHTML=`<span class="th"><span class="tn">${SHORT[g.key]}</span><span class="badge ${badgeCls(gRate(g.key))}" dir="ltr">${Math.round(gRate(g.key)*100)}%</span></span>
+    <span class="tb"><button type="button" class="m" aria-label="شيل خريج من ${g.name}">−</button><b class="cnt"></b><button type="button" class="p" aria-label="أضف خريج لـ ${g.name}">+</button></span>`;
+  const [m,pl]=t.querySelectorAll('button');
+  m.onclick=()=>simMove(g.key,-1,t); pl.onclick=()=>simMove(g.key,1,t);
+  tilesEl.appendChild(t);
+});
+function simRender(){
+  const e=simEmployed(), n=Math.round(e), pool=simMap.pool.length;
+  document.getElementById('simRate').textContent=n;
+  document.getElementById('simFill').style.width=Math.min(100,e)+'%';
+  document.getElementById('simMsg').innerHTML =
+      simHint ? simHint
+    : pool ? `عندك <b>${pool}</b> ${pool===1?'خريج ينتظر':'خريجين ينتظرون'}: اضغط <b>+</b> على تخصص أخضر`
+    : e>=SIM_GOAL ? '🎉 وصلت! يعني التخصص يغيّر فرص الدفعة كلها. بس فكّر: لو الكل درس هندسة، بتكفيهم الوظائف؟'
+    : `باقي <b>${Math.ceil(SIM_GOAL-e)}</b> على الهدف. ابدأ بزر <b>−</b> على تخصص أحمر`;
+  tilesEl.querySelectorAll('.tile').forEach(el=>{ el.querySelector('.cnt').textContent=simMap[el.dataset.k].length; });
+}
+document.getElementById('simReset').onclick=()=>{ simReset(); simHint=''; simRender(); if(current===10) L.sim(); };
+simRender();
+
+/* ============ تشغيل ============ */
+addEventListener('resize', ()=>{ clearTimeout(window._rz); window._rz=setTimeout(()=>{ resize(); LAYOUTS[current]&&LAYOUTS[current](); },150); });
+particles.forEach(p=>{p.x=Math.random()*innerWidth; p.y=Math.random()*innerHeight;});
+resize(); setStep(0); requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
